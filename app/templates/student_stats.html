@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+
+<table border=1>
+    <tr>
+        <th></th>
+        <th>max</th>
+        <th>avg</th>
+    </tr>
+
+    <tr>
+        <td>inf</td>
+        <td>{{ max_inf }}</td>
+        <td>{{ avg_inf }}</td>
+    <tr>
+        <td>math</td>
+        <td>{{ max_math }}</td>
+        <td>{{ avg_math }}</td>
+    </tr>
+</table>
+
+
+{% endblock %}

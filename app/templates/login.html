@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+{% if error %}
+<h2 style="color: red"> {{ error }} </h2>
+{% endif %}
+
+<form action="api/login" method="post">
+    <label>
+        login
+        <input name="login" type="text">
+    </label>
+    <br>
+    <label>
+        password
+        <input name="password" type="password">
+    </label>
+    <br>
+    <button type="submit">go</button>
+</form>
+
+{% endblock %}

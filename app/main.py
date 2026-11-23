@@ -1,21 +1,28 @@
-from sqlalchemy import create_engine, select
-from sqlalchemy.orm import DeclarativeBase, Mapped, Session, mapped_column
+from http.client import HTTPException
 
-engine = create_engine("sqlite:///app.db", echo=True)
+import fastapi
+from starlette.responses import RedirectResponse
 
-class Base(DeclarativeBase):
-    pass
+from app.seed import seed
+from app.student.routes import router as student_router
+from app.auth.routes import router as auth_router
+from app.templates.templates import templates
+from starlette.requests import Request
+app = fastapi.FastAPI()
+@app.get("/")
+def root(request: Request):
+    return templates.TemplateResponse(request=request, name="main.html")
 
-class Student(Base):
-    __tablename__ = "students"
+@app.exception_handler(401)
+def handle_exception(
+        request: Request,
+        exc: HTTPException
+):
+    return RedirectResponse(
+        url="/login",
+        status_code=302
+    )
 
-    id: Mapped[int] = mapped_column(primary_key=True)
-    name: Mapped[str]
-    math: Mapped[int]
-    inf: Mapped[int]
-
-Base.metadata.create_all(engine)
-
-with Session(engine) as session:
-    query = select(Student).where(Student.id == 1 or Student.id == 2)
-    print(session.scalars(query).first())
+app.include_router(student_router)
+app.include_router(auth_router)
+seed()
