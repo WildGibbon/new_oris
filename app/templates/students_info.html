@@ -10,6 +10,7 @@
         <th>math</th>
         <th>inf</th>
         <th>info</th>
+        <th>edit</th>
     </tr>
 
     {% for student in students %}
@@ -19,6 +20,7 @@
         <td>{{ student.math }}</td>
         <td>{{ student.inf }}</td>
         <td> <a href="/students/{{ student.id }}">link</a> </td>
+        <td> <a href="/students/{{ student.id }}/edit">edit</a> </td>
     </tr>
     {% endfor %}
 </table>
