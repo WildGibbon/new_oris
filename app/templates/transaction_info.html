@@ -3,74 +3,62 @@
 {% block content %}
 
 <h1>
-    {% if ticket and ticket.flagged_fraud %}[FRAUD]{% endif %}
-    {% if ticket and ticket.frozen %}[FROZEN]{% endif %}
-    <code>{{ tx.tx_id }}</code> : {{ tx.type }}
+    {% if ticket and ticket.flagged_fraud %} <mark>FRAUD</mark> {% endif %}
+    {% if ticket and ticket.frozen %} <mark>FROZEN</mark> {% endif %}
+    {% if ticket and (ticket.frozen or ticket.flagged_fraud) %} <br><br> {% endif %}
+    <code>  {{ tx.tx_id }}</code> : {{ tx.type }}
 </h1>
-
+<hr>
 <p>
-    <strong>Amount:</strong> {{ tx.amount }}<br>
-    <strong>Step:</strong> {{ tx.step }}<br>
-    <strong>Fraud label:</strong> {{ tx.is_fraud }}
+    <strong>Amount:</strong> {{ tx.amount }}
+    <br>
+    <strong>Step:</strong> {{ tx.step }}
 </p>
 
 <blockquote>
-    <code>{{ tx.name_orig }}</code> &rarr; <code>{{ tx.name_dest }}</code>
+    <code>{{ tx.name_orig }}</code>
+    &rarr;
+    <code>{{ tx.name_dest }}</code>
 </blockquote>
-
 <hr>
 
 {% if ticket %}
-<p>
-    <strong>Ticket comment:</strong> {{ ticket.comment or "-" }}<br>
-    <strong>Edited by:</strong> {{ ticket.author.name if ticket.author else "-" }}
-</p>
-<p>
-    <a href="/tickets/{{ ticket.tx_id }}">View ticket</a> |
-    <a href="/tickets/{{ ticket.tx_id }}/edit">Edit ticket</a>
-</p>
-<form method="post" action="/api/tickets/{{ ticket.tx_id }}/delete">
-    <button type="submit">Delete ticket</button>
-</form>
+<div class="actions">
+    <form method="get" action="/transactions/{{ tx.tx_id }}/ticket">
+        <button type="submit"> Edit ticket </button>
+    </form>
+    <form method="post" action="/api/transactions/{{ tx.tx_id }}/ticket/delete">
+        <button type="submit"> Delete ticket </button>
+    </form>
+</div>
 {% else %}
-<h3>Create ticket</h3>
-<form method="post" action="/api/tickets">
-    <input type="hidden" name="tx_id" value="{{ tx.tx_id }}">
-    <label>
-        <input type="checkbox" name="flagged_fraud">
-        Flag fraud
-    </label>
-    <br>
-    <label>
-        <input type="checkbox" name="frozen">
-        Freeze
-    </label>
-    <br>
-    <label>
-        Comment
-        <input type="text" name="comment">
-    </label>
-    <br>
-    <button type="submit">Create ticket</button>
+<form method="post" action="/api/transactions/{{ tx.tx_id }}/ticket/create">
+    <button type="submit"> Create ticket </button>
 </form>
 {% endif %}
 
-<hr>
+
+{% if ticket %}
+    <details>
+        <summary>Commentary</summary>
+        <blockquote> {{ ticket.comment }} </blockquote>
+    </details>
+{% endif %}
 
 <details>
-    <summary>All transaction parameters</summary>
+    <summary>All transaction params</summary>
     <table>
         <tbody>
-            <tr><th>row_id</th><td>{{ tx.row_id }}</td></tr>
-            <tr><th>tx_id</th><td><code>{{ tx.tx_id }}</code></td></tr>
-            <tr><th>step</th><td>{{ tx.step }}</td></tr>
-            <tr><th>type</th><td>{{ tx.type }}</td></tr>
-            <tr><th>amount</th><td>{{ tx.amount }}</td></tr>
-            <tr><th>name_orig</th><td><code>{{ tx.name_orig }}</code></td></tr>
-            <tr><th>name_dest</th><td><code>{{ tx.name_dest }}</code></td></tr>
-            <tr><th>is_fraud</th><td>{{ tx.is_fraud }}</td></tr>
+            <tr> <th>row_id</th><td>{{ tx.row_id }}</td> </tr>
+            <tr> <th>tx_id</th><td><code>{{ tx.tx_id }}</code></td> </tr>
+            <tr> <th>step</th><td>{{ tx.step }}</td> </tr>
+            <tr> <th>type</th><td>{{ tx.type }}</td> </tr>
+            <tr> <th>amount</th><td>{{ tx.amount }}</td> </tr>
+            <tr> <th>nameOrig</th><td><code>{{ tx.name_orig }}</code></td> </tr>
+            <tr> <th>nameDest</th><td><code>{{ tx.name_dest }}</code></td> </tr>
+            <tr> <th>isFrozen</th><td><code>{% if ticket and ticket.frozen %} True {% else %} False {% endif %}</code></td> </tr>
+            <tr> <th>isFlaggedFraud</th><td><code>{% if ticket and ticket.flagged_fraud %} True {% else %} False {% endif %}</code></td></tr>
         </tbody>
     </table>
 </details>
-
 {% endblock %}

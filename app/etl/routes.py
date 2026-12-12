@@ -1,5 +1,4 @@
 from typing import Annotated
-from urllib.parse import quote
 
 from fastapi import APIRouter, Depends, File, Form, UploadFile
 from starlette.requests import Request
@@ -13,65 +12,60 @@ router = APIRouter(dependencies=[Depends(require_min_role("admin"))])
 
 
 @router.get("/etl")
-def get_etl(
+def etl_page(
     request: Request,
     service: EtlServiceDep,
-    inserted: int | None = None,
-    skipped_existing: int | None = None,
-    skipped_invalid: int | None = None,
+    msg: str | None = None,
     error: str | None = None,
+    extracted: int | None = None,
+    inserted: int | None = None,
+    rejected: int | None = None,
 ):
     return templates.TemplateResponse(
         name="etl.html",
         request=request,
         context={
-            "files": service.list_csv_files(),
-            "inserted": inserted,
-            "skipped_existing": skipped_existing,
-            "skipped_invalid": skipped_invalid,
+            "msg": msg,
             "error": error,
+            "extracted": extracted,
+            "inserted": inserted,
+            "rejected": rejected,
+            "sources": service.list_sources(),
         },
     )
 
 
-@router.post("/api/etl/folder")
-def run_folder_etl(
-    service: EtlServiceDep,
-    filename: Annotated[str, Form()] = "",
-):
-    try:
-        result = service.import_from_folder(filename)
-    except ValueError as exc:
-        msg = quote(str(exc))
-        return RedirectResponse(url=f"/etl?error={msg}", status_code=303)
-
-    return RedirectResponse(
-        url=(
-            f"/etl?inserted={result['inserted']}"
-            f"&skipped_existing={result['skipped_existing']}"
-            f"&skipped_invalid={result['skipped_invalid']}"
-        ),
-        status_code=303,
-    )
-
-
 @router.post("/api/etl/upload")
-async def run_upload_etl(
+async def upload_file(
     service: EtlServiceDep,
     file: UploadFile = File(...),
 ):
-    content = await file.read()
+    payload = await file.read()
     try:
-        result = service.import_upload(file.filename or "", content)
+        service.save_upload(file.filename, payload)
     except ValueError as exc:
-        msg = quote(str(exc))
-        return RedirectResponse(url=f"/etl?error={msg}", status_code=303)
+        return RedirectResponse(url=f"/etl?error={exc}", status_code=303)
+
+    return RedirectResponse(url="/etl?msg=uploaded", status_code=303)
+
+
+@router.post("/api/etl/run")
+def run_etl_pipeline(
+    service: EtlServiceDep,
+    source: Annotated[str, Form()] = "sample",
+):
+    path = service.resolve_source(source)
+    try:
+        result = service.run_etl(path)
+    except Exception:
+        return RedirectResponse(url="/etl?error=failed", status_code=303)
 
     return RedirectResponse(
         url=(
-            f"/etl?inserted={result['inserted']}"
-            f"&skipped_existing={result['skipped_existing']}"
-            f"&skipped_invalid={result['skipped_invalid']}"
+            f"/etl?msg=finished"
+            f"&extracted={result['extracted']}"
+            f"&inserted={result['inserted']}"
+            f"&rejected={result['rejected']}"
         ),
         status_code=303,
     )

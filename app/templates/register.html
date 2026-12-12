@@ -5,20 +5,22 @@
 <h2>Register</h2>
 
 {% if error %}
-<blockquote>{{ error }}</blockquote>
+<p class="error">{{ error }}</p>
 {% endif %}
 
 <form action="/api/register" method="post">
-    <label>
-        login
-        <input name="login" type="text" required>
-    </label>
-    <br>
-    <label>
-        password
-        <input name="password" type="password" required>
-    </label>
-    <br>
+    <p>
+        <label>
+            login<br>
+            <input name="login" type="text" required>
+        </label>
+    </p>
+    <p>
+        <label>
+            password<br>
+            <input name="password" type="password" required>
+        </label>
+    </p>
     <button type="submit">Register</button>
 </form>
 

@@ -1,16 +1,21 @@
 from typing import Annotated
-from urllib.parse import quote
 
 from fastapi import APIRouter, Form
-from pydantic import ValidationError
 from starlette.requests import Request
 from starlette.responses import RedirectResponse
 
 from app.auth.dependencies import AuthServiceDep
-from app.auth.schema import AuthForm
 from app.templates.templates import templates
 
 router = APIRouter()
+
+
+def check_auth_input(login: str, password: str) -> str | None:
+    if len(login) < 3 or len(login) > 50 or not login.replace("_", "").isalnum():
+        return "bad_login"
+    if len(password) < 3 or len(password) > 100 or not password.strip():
+        return "bad_password"
+    return None
 
 
 @router.get("/login")
@@ -31,18 +36,12 @@ def login(
     login: Annotated[str, Form()] = "",
     password: Annotated[str, Form()] = "",
 ):
-    try:
-        form = AuthForm(login=login, password=password)
-    except ValidationError as exc:
-        msg = quote(exc.errors()[0]["msg"])
-        return RedirectResponse(url=f"/login?error={msg}", status_code=303)
-
-    if not service.check_user_password(form.login, form.password):
-        msg = quote("Invalid login or password")
-        return RedirectResponse(url=f"/login?error={msg}", status_code=303)
+    clean_login = login.strip()
+    if check_auth_input(clean_login, password) or not service.check_user_password(clean_login, password):
+        return RedirectResponse(url="/login?error=error", status_code=303)
 
     response = RedirectResponse(url="/", status_code=303)
-    response.set_cookie(key="session_id", value=service.get_new_session(form.login), httponly=True)
+    response.set_cookie(key="session_id", value=service.get_new_session(clean_login), httponly=True)
     return response
 
 
@@ -64,16 +63,15 @@ def register(
     login: Annotated[str, Form()] = "",
     password: Annotated[str, Form()] = "",
 ):
+    clean_login = login.strip()
+    error = check_auth_input(clean_login, password)
+    if error:
+        return RedirectResponse(url=f"/register?error={error}", status_code=303)
+
     try:
-        form = AuthForm(login=login, password=password)
-        session_id = service.register(form.login, form.password)
-      
-    except ValidationError as exc:
-        msg = quote(exc.errors()[0]["msg"])
-        return RedirectResponse(url=f"/register?error={msg}", status_code=303)
-    except ValueError as exc:
-        msg = quote(str(exc))
-        return RedirectResponse(url=f"/register?error={msg}", status_code=303)
+        session_id = service.register(clean_login, password)
+    except ValueError:
+        return RedirectResponse(url="/register?error=exists", status_code=303)
 
     response = RedirectResponse(url="/", status_code=303)
     response.set_cookie(key="session_id", value=session_id, httponly=True)

@@ -5,7 +5,7 @@ from sqlalchemy import func, select
 from app.auth.model import Session as UserSession, User
 from app.database import Base, SessionLocal, engine
 from app.etl.repository import EtlRepository
-from app.etl.service import DATA_DIR, EtlService
+from app.etl.service import SAMPLE_CSV, EtlService
 from app.transaction.model import Transaction, TransactionTicket
 
 
@@ -25,9 +25,9 @@ def seed():
             db.flush()
 
         tx_count = db.scalar(select(func.count(Transaction.tx_id)))
-        if tx_count == 0 and (DATA_DIR / "dataset_saml.csv").exists():
+        if tx_count == 0 and SAMPLE_CSV.exists():
             etl = EtlService(EtlRepository(db))
-            etl.import_from_folder("dataset_saml.csv")
+            etl.run_etl(SAMPLE_CSV)
 
         ticket_count = db.scalar(select(func.count(TransactionTicket.tx_id)))
         if ticket_count == 0:

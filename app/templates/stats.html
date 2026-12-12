@@ -4,14 +4,14 @@
 
 <h2>Statistics</h2>
 
-<ul>
-    <li>Transactions count: <strong>{{ stats.total_count }}</strong></li>
-    <li>Total amount: <strong>{{ stats.total_amount }}</strong></li>
-    <li>Fraud count: <strong>{{ stats.fraud_count }} ({{ stats.fraud_percent }}%)</strong></li>
-    <li>Tickets count: <strong>{{ stats.tickets_count }}</strong></li>
-    <li>Frozen tickets: <strong>{{ stats.frozen_count }}</strong></li>
-    <li>Frozen amount: <strong>{{ stats.frozen_amount }}</strong></li>
-</ul>
+<div class="stats-grid">
+    <div class="stat-card">Transactions count: <strong>{{ stats.total_count }}</strong></div>
+    <div class="stat-card">Total amount: <strong>{{ stats.total_amount }}</strong></div>
+    <div class="stat-card">Fraud count: <strong>{{ stats.fraud_count }} ({{ stats.fraud_percent }}%)</strong></div>
+    <div class="stat-card">Tickets count: <strong>{{ stats.tickets_count }}</strong></div>
+    <div class="stat-card">Frozen tickets: <strong>{{ stats.frozen_count }}</strong></div>
+    <div class="stat-card">Frozen amount: <strong>{{ stats.frozen_amount }}</strong></div>
+</div>
 
 <h3>By type</h3>
 

@@ -5,40 +5,10 @@
 <h2>Tickets</h2>
 
 {% if error %}
-<blockquote>{{ error }}</blockquote>
+<p class="error">{{ error }}</p>
 {% endif %}
 
-<h3>Create ticket</h3>
-<form method="post" action="/api/tickets">
-    <label>
-        tx_id
-        <input name="tx_id" type="text" placeholder="TX_0" required>
-    </label>
-    <label>
-        <input name="flagged_fraud" type="checkbox">
-        Fraud
-    </label>
-    <label>
-        <input name="frozen" type="checkbox">
-        Frozen
-    </label>
-    <label>
-        Comment
-        <input name="comment" type="text">
-    </label>
-    <button type="submit">Create</button>
-</form>
-
-<hr>
-
-<form method="get" action="/tickets">
-    <label>
-        <input type="checkbox" name="frozen_only" value="true" {% if frozen_only %}checked{% endif %}>
-        Frozen only
-    </label>
-    <button type="submit">Filter</button>
-</form>
-
+{% if tickets %}
 <table>
     <thead>
         <tr>
@@ -55,7 +25,7 @@
     <tbody>
         {% for ticket in tickets %}
         <tr>
-            <td><a href="/tickets/{{ ticket.tx_id }}">{{ ticket.tx_id }}</a></td>
+            <td><a href="/transactions/{{ ticket.tx_id }}">{{ ticket.tx_id }}</a></td>
             <td>{{ ticket.transaction.type if ticket.transaction else "-" }}</td>
             <td>{{ ticket.transaction.amount if ticket.transaction else "-" }}</td>
             <td>{{ ticket.flagged_fraud }}</td>
@@ -63,14 +33,18 @@
             <td>{{ ticket.comment or "-" }}</td>
             <td>{{ ticket.author.name if ticket.author else "-" }}</td>
             <td>
-                <a href="/tickets/{{ ticket.tx_id }}/edit">Edit</a>
-                <form method="post" action="/api/tickets/{{ ticket.tx_id }}/delete">
-                    <button type="submit">Delete</button>
-                </form>
+                <div class="actions">
+                    <form method="get" action="/transactions/{{ ticket.tx_id }}/ticket">
+                        <button type="submit">Edit</button>
+                    </form>
+                </div>
             </td>
         </tr>
         {% endfor %}
     </tbody>
 </table>
+{% else %}
+<p>no tickets</p>
+{% endif %}
 
 {% endblock %}

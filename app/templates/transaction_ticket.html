@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<h1>
+    <code>  {{ ticket.tx_id }}</code> : {{ tx.type.lower() }}
+</h1>
+<hr>
+{% if error %}
+<p class="error">{{ error }}</p>
+{% endif %}
+<form method="post" action="/api/transactions/{{ tx.tx_id }}/ticket">
+    <p>
+        <label>
+            Set fraud
+            <input type="checkbox" name="flagged_fraud" {% if ticket.flagged_fraud %}checked{% endif %}>
+        </label>
+    </p>
+    <p>
+        <label>
+            Set frozen
+            <input type="checkbox" name="frozen" {% if ticket.frozen %}checked{% endif %}>
+        </label>
+    </p>
+    <p>
+        <label>
+            Commentary<br>
+            <textarea name="comment" rows="5" cols="40">{{ ticket.comment or '' }}</textarea>
+        </label>
+    </p>
+    <button type="submit"> save </button>
+</form>
+
+{% endblock %}
