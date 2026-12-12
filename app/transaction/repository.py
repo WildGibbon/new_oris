@@ -18,56 +18,6 @@ class TransactionOrmRepository:
     def get_transaction_by_id(self, tx_id: str) -> Transaction | None:
         return self._db.scalar(select(Transaction).where(Transaction.tx_id == tx_id))
 
-    def get_stats(self) -> dict:
-        total_count, total_amount = self._db.execute(
-            select(
-                func.count(Transaction.tx_id),
-                func.coalesce(func.sum(Transaction.amount), 0.0),
-            )
-        ).one()
-
-        fraud_count = (
-            self._db.scalar(
-                select(func.count(Transaction.tx_id)).where(Transaction.is_fraud == True)
-            )
-            or 0
-        )
-
-        tickets_count = self._db.scalar(select(func.count(TransactionTicket.tx_id))) or 0
-
-        frozen_count, frozen_amount = self._db.execute(
-            select(
-                func.count(TransactionTicket.tx_id),
-                func.coalesce(func.sum(Transaction.amount), 0.0),
-            )
-            .join(Transaction, TransactionTicket.tx_id == Transaction.tx_id)
-            .where(TransactionTicket.frozen == True)
-        ).one()
-
-        type_rows = self._db.execute(
-            select(
-                Transaction.type,
-                func.count(Transaction.tx_id),
-                func.coalesce(func.sum(Transaction.amount), 0.0),
-            )
-            .group_by(Transaction.type)
-            .order_by(func.count(Transaction.tx_id).desc())
-        ).all()
-
-        return {
-            "total_count": total_count or 0,
-            "total_amount": round(float(total_amount or 0.0), 2),
-            "fraud_count": fraud_count,
-            "fraud_percent": round(fraud_count / total_count * 100, 2) if total_count else 0.0,
-            "tickets_count": tickets_count,
-            "frozen_count": frozen_count or 0,
-            "frozen_amount": round(float(frozen_amount or 0.0), 2),
-            "by_type": [
-                {"type": t, "count": cnt, "amount": round(float(amt), 2)}
-                for t, cnt, amt in type_rows
-            ],
-        }
-
     def get_all_tickets(self) -> list[TransactionTicket]:
         query = (
             select(TransactionTicket)

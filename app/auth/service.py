@@ -46,15 +46,18 @@ class AuthService:
     def register(self, login: str, password: str) -> str:
         if self._repo.get_user_by_login(login) is not None:
             raise ValueError("User already exists")
+
         user = self._repo.create_user(login, self._hash_password(password), role="user")
         session_token = secrets.token_hex(16)
         self._repo.insert_session(user.id, session_token)
+
         return session_token
 
     def get_new_session(self, login: str) -> str:
         user = self._repo.get_user_by_login(login)
         session_token = secrets.token_hex(16)
         self._repo.insert_session(user.id, session_token)
+
         return session_token
 
     def delete_session(self, session_token: str) -> None:
@@ -62,8 +65,10 @@ class AuthService:
 
     def get_user_require_session(self, session_id: str | None) -> User:
         user = self._repo.get_user_by_session(session_id)
+
         if user is None:
             raise UnauthenticatedException()
+
         return user
 
     def get_user_optional(self, session_id: str | None) -> User | None:

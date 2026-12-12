@@ -10,14 +10,6 @@ from app.templates.templates import templates
 router = APIRouter()
 
 
-def check_auth_input(login: str, password: str) -> str | None:
-    if len(login) < 3 or len(login) > 50 or not login.replace("_", "").isalnum():
-        return "bad_login"
-    if len(password) < 3 or len(password) > 100 or not password.strip():
-        return "bad_password"
-    return None
-
-
 @router.get("/login")
 def get_login(
     request: Request,
@@ -33,15 +25,14 @@ def get_login(
 @router.post("/api/login")
 def login(
     service: AuthServiceDep,
-    login: Annotated[str, Form()] = "",
-    password: Annotated[str, Form()] = "",
+    login: Annotated[str | None, Form()] = None,
+    password: Annotated[str | None, Form()] = None,
 ):
-    clean_login = login.strip()
-    if check_auth_input(clean_login, password) or not service.check_user_password(clean_login, password):
+    if login is None or password is None or not service.check_user_password(login, password):
         return RedirectResponse(url="/login?error=error", status_code=303)
 
     response = RedirectResponse(url="/", status_code=303)
-    response.set_cookie(key="session_id", value=service.get_new_session(clean_login), httponly=True)
+    response.set_cookie(key="session_id", value=service.get_new_session(login))
     return response
 
 
@@ -60,21 +51,19 @@ def get_register(
 @router.post("/api/register")
 def register(
     service: AuthServiceDep,
-    login: Annotated[str, Form()] = "",
-    password: Annotated[str, Form()] = "",
+    login: Annotated[str | None, Form()] = None,
+    password: Annotated[str | None, Form()] = None,
 ):
-    clean_login = login.strip()
-    error = check_auth_input(clean_login, password)
-    if error:
-        return RedirectResponse(url=f"/register?error={error}", status_code=303)
+    if login is None or password is None or len(login.strip()) < 3 or len(password.strip()) < 3:
+        return RedirectResponse(url="/register?error=error", status_code=303)
 
     try:
-        session_id = service.register(clean_login, password)
+        session_id = service.register(login.strip(), password)
     except ValueError:
         return RedirectResponse(url="/register?error=exists", status_code=303)
 
     response = RedirectResponse(url="/", status_code=303)
-    response.set_cookie(key="session_id", value=session_id, httponly=True)
+    response.set_cookie(key="session_id", value=session_id)
     return response
 
 
@@ -85,6 +74,7 @@ def logout(
 ):
     response = RedirectResponse(url="/login", status_code=303)
     session_id = request.cookies.get("session_id")
+
     if session_id is None:
         return response
 

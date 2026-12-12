@@ -16,19 +16,6 @@ nav {
     margin-bottom: 20px;
 }
 
-.stats-grid {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 10px;
-}
-
-.stat-card {
-    background: #fff;
-    border: 1px solid #cbd5e1;
-    border-radius: 6px;
-    padding: 10px;
-}
-
 .actions {
     display: flex;
     gap: 8px;

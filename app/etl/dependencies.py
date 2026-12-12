@@ -5,14 +5,14 @@ from sqlalchemy.orm import Session
 
 from app.database import get_db
 from app.etl.repository import EtlRepository
-from app.etl.service import EtlRepo, EtlService
+from app.etl.service import EtlService
 
 
 def create_repo(db: Annotated[Session, Depends(get_db)]):
     return EtlRepository(db)
 
 
-EtlRepositoryDep = Annotated[EtlRepo, Depends(create_repo)]
+EtlRepositoryDep = Annotated[EtlRepository, Depends(create_repo)]
 
 
 def create_service(repo: EtlRepositoryDep):

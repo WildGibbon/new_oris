@@ -2,7 +2,7 @@ from hashlib import sha256
 
 from sqlalchemy import func, select
 
-from app.auth.model import Session as UserSession, User
+from app.auth.model import User
 from app.database import Base, SessionLocal, engine
 from app.etl.repository import EtlRepository
 from app.etl.service import SAMPLE_CSV, EtlService
@@ -27,7 +27,7 @@ def seed():
         tx_count = db.scalar(select(func.count(Transaction.tx_id)))
         if tx_count == 0 and SAMPLE_CSV.exists():
             etl = EtlService(EtlRepository(db))
-            etl.run_etl(SAMPLE_CSV)
+            etl.import_csv(SAMPLE_CSV)
 
         ticket_count = db.scalar(select(func.count(TransactionTicket.tx_id)))
         if ticket_count == 0:

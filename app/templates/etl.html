@@ -4,45 +4,17 @@
 
 <h2>ETL</h2>
 
-{% if msg == "uploaded" %}
-<p class="success">File saved to data/uploads</p>
-{% elif msg == "finished" %}
-<p class="success">
-    Pipeline finished |
-    Extracted: {{ extracted }} |
-    Inserted: {{ inserted }} |
-    Rejected: {{ rejected }}
-</p>
+{% if inserted is not none %}
+<p class="success">Inserted: {{ inserted }}</p>
 {% endif %}
 
-{% if error == "nofile" %}
-<p class="error">No file selected</p>
-{% elif error == "notcsv" %}
-<p class="error">CSV file required</p>
-{% elif error == "empty" %}
-<p class="error">File is empty</p>
-{% elif error == "big" %}
-<p class="error">File is too large</p>
-{% elif error %}
+{% if error %}
 <p class="error">{{ error }}</p>
 {% endif %}
 
-<h3>Upload CSV file</h3>
 <form method="post" action="/api/etl/upload" enctype="multipart/form-data">
     <input type="file" name="file" accept=".csv" required>
     <button type="submit">Upload</button>
-</form>
-
-<hr>
-
-<h3>Run pipeline</h3>
-<form method="post" action="/api/etl/run">
-    <select name="source">
-        {% for s in sources %}
-        <option value="{{ s }}">{{ s }}</option>
-        {% endfor %}
-    </select>
-    <button type="submit">Run</button>
 </form>
 
 {% endblock %}

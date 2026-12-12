@@ -1,30 +1,23 @@
-from contextlib import asynccontextmanager
 from pathlib import Path
-
 from fastapi import FastAPI
 from fastapi.staticfiles import StaticFiles
 from starlette.requests import Request
-
 from app.auth.dependencies import OptionalUserDep
-from app.auth.model import Session as UserSession, User
 from app.auth.routes import router as auth_router
 from app.database import Base, engine
 from app.etl.routes import router as etl_router
 from app.exception_routes import register_exception_handlers
+from app.seed import seed
 from app.templates.templates import templates
-from app.transaction.model import Transaction, TransactionTicket
 from app.transaction.routes import router as tx_router
 
 STATIC_DIR = Path(__file__).resolve().parent.parent / "static"
 
 
-@asynccontextmanager
-async def lifespan(app: FastAPI):
-    Base.metadata.create_all(engine)
-    yield
+Base.metadata.create_all(engine)
+seed()
+app = FastAPI()
 
-
-app = FastAPI(lifespan=lifespan)
 app.mount("/static", StaticFiles(directory=STATIC_DIR))
 
 

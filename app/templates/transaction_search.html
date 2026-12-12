@@ -4,14 +4,10 @@
 
 <h2>Transactions</h2>
 
-{% if error %}
-<p class="error">{{ error }}</p>
-{% endif %}
-
-<form method="get" action="/transactions">
+<form onsubmit="window.location='/transactions/' + this.tx_id.value.trim(); return false;">
     <label>
         Transaction ID
-        <input name="tx_id" type="text" placeholder="TX_0" value="{{ tx_id }}">
+        <input name="tx_id" type="text" placeholder="TX_0" required>
     </label>
     <button type="submit">Search</button>
 </form>

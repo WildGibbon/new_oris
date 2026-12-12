@@ -16,31 +16,14 @@ router = APIRouter(dependencies=[Depends(require_session)])
 def search_transactions(
     request: Request,
     service: TransactionServiceDep,
-    tx_id: str | None = None,
     page: int = 1,
 ):
-    error = None
-    if page < 1:
-        page = 1
-        error = "Page must be >= 1"
-
-    clean_tx_id = tx_id.strip() if tx_id else ""
-    if clean_tx_id:
-        tx = service.get_transaction_optional(clean_tx_id)
-        if tx is not None:
-            return RedirectResponse(url=f"/transactions/{tx.tx_id}", status_code=303)
-        error = f"'{clean_tx_id}' not found"
-
     data = service.list_transactions(page=page)
 
     return templates.TemplateResponse(
         name="transaction_search.html",
         request=request,
-        context={
-            **data,
-            "tx_id": clean_tx_id,
-            "error": error,
-        },
+        context=data,
     )
 
 
@@ -126,41 +109,10 @@ def delete_transaction_ticket(
 def list_tickets(
     request: Request,
     service: TransactionServiceDep,
-    error: str | None = None,
 ):
     tickets = service.list_tickets()
     return templates.TemplateResponse(
         name="tickets.html",
         request=request,
-        context={"tickets": tickets, "error": error},
-    )
-
-
-@router.post("/api/tickets/create")
-def create_ticket_from_list(
-    service: TransactionServiceDep,
-    user: Annotated[User, Depends(require_min_role("admin"))],
-    tx_id: Annotated[str, Form()] = "",
-):
-    clean_tx_id = tx_id.strip()
-    if not clean_tx_id or len(clean_tx_id) > 50:
-        return RedirectResponse(url="/tickets?error=bad_tx_id", status_code=303)
-
-    try:
-        service.create_ticket(clean_tx_id, user.id)
-    except ValueError:
-        return RedirectResponse(url="/tickets?error=error", status_code=303)
-
-    return RedirectResponse(url=f"/transactions/{clean_tx_id}/ticket", status_code=303)
-
-
-@router.get("/stats")
-def get_stats(
-    request: Request,
-    service: TransactionServiceDep,
-):
-    return templates.TemplateResponse(
-        name="stats.html",
-        request=request,
-        context={"stats": service.get_stats()},
+        context={"tickets": tickets},
     )

@@ -15,9 +15,6 @@ class TransactionRepo(Protocol):
     def get_transaction_by_id(self, tx_id: str) -> Transaction | None:
         ...
 
-    def get_stats(self) -> dict:
-        ...
-
     def get_all_tickets(self) -> list[TransactionTicket]:
         ...
 
@@ -48,7 +45,7 @@ class TransactionService:
     def list_transactions(self, page: int = 1, per_page: int = 50) -> dict:
         total = self._repo.count_transactions()
         total_pages = max(1, (total + per_page - 1) // per_page)
-        current_page = min(page, total_pages)
+        current_page = max(1, min(page, total_pages))
         offset = (current_page - 1) * per_page
 
         return {
@@ -58,17 +55,11 @@ class TransactionService:
             "total_pages": total_pages,
         }
 
-    def get_transaction_optional(self, tx_id: str) -> Transaction | None:
-        return self._repo.get_transaction_by_id(tx_id)
-
     def get_transaction(self, tx_id: str) -> Transaction:
         tx = self._repo.get_transaction_by_id(tx_id)
         if tx is None:
             raise HTTPException(status_code=404)
         return tx
-
-    def get_stats(self) -> dict:
-        return self._repo.get_stats()
 
     def list_tickets(self) -> list[TransactionTicket]:
         return self._repo.get_all_tickets()
