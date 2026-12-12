@@ -2,10 +2,15 @@
 
 {% block content %}
 
-<h1>STUDENT BULLING SITE</h1>
+<h1>Antifraud Service</h1>
 
+{% if user %}
+<p>Logged in as: <strong>{{ user.name }}</strong> ({{ user.role }})</p>
 <form method="post" action="/api/logout">
-    <button type="submit"> LOGOUT </button>
+    <button type="submit">Logout</button>
 </form>
+{% else %}
+<p>Not logged in. <a href="/login">Login</a> or <a href="/register">Register</a>.</p>
+{% endif %}
 
 {% endblock %}

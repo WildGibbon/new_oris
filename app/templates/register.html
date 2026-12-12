@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<h2>Register</h2>
+
+{% if error %}
+<blockquote>{{ error }}</blockquote>
+{% endif %}
+
+<form action="/api/register" method="post">
+    <label>
+        login
+        <input name="login" type="text" required>
+    </label>
+    <br>
+    <label>
+        password
+        <input name="password" type="password" required>
+    </label>
+    <br>
+    <button type="submit">Register</button>
+</form>
+
+<p>Already have an account? <a href="/login">Login</a></p>
+
+{% endblock %}

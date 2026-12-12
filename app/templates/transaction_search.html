@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<h2>Transactions</h2>
+
+{% if error %}
+<blockquote>{{ error }}</blockquote>
+{% endif %}
+
+<form method="get" action="/transactions">
+    <label>
+        Transaction ID
+        <input name="tx_id" type="text" placeholder="TX_0" value="{{ tx_id }}">
+    </label>
+    <button type="submit">Find</button>
+</form>
+
+<hr>
+
+<form method="get" action="/transactions">
+    <label>
+        Type
+        <select name="tx_type">
+            <option value="">All</option>
+            {% for t in types %}
+            <option value="{{ t }}" {% if t == tx_type %}selected{% endif %}>{{ t }}</option>
+            {% endfor %}
+        </select>
+    </label>
+    <label>
+        <input type="checkbox" name="fraud_only" value="true" {% if fraud_only %}checked{% endif %}>
+        Fraud only
+    </label>
+    <button type="submit">Filter</button>
+</form>
+
+<p>Total: {{ total }} | Page {{ page }} / {{ total_pages }}</p>
+
+<table>
+    <thead>
+        <tr>
+            <th>tx_id</th>
+            <th>step</th>
+            <th>type</th>
+            <th>amount</th>
+            <th>name_orig</th>
+            <th>name_dest</th>
+            <th>is_fraud</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for tx in transactions %}
+        <tr>
+            <td><a href="/transactions/{{ tx.tx_id }}">{{ tx.tx_id }}</a></td>
+            <td>{{ tx.step }}</td>
+            <td>{{ tx.type }}</td>
+            <td>{{ tx.amount }}</td>
+            <td>{{ tx.name_orig }}</td>
+            <td>{{ tx.name_dest }}</td>
+            <td>{{ tx.is_fraud }}</td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+
+<div>
+    {% if page > 1 %}
+    <a href="/transactions?page={{ page - 1 }}{% if tx_type %}&tx_type={{ tx_type | urlencode }}{% endif %}{% if fraud_only %}&fraud_only=true{% endif %}">Prev</a>
+    {% endif %}
+    {% if page < total_pages %}
+    <a href="/transactions?page={{ page + 1 }}{% if tx_type %}&tx_type={{ tx_type | urlencode }}{% endif %}{% if fraud_only %}&fraud_only=true{% endif %}">Next</a>
+    {% endif %}
+</div>
+
+{% endblock %}

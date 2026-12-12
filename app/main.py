@@ -1,50 +1,38 @@
-from http.client import HTTPException
+from contextlib import asynccontextmanager
 
-import fastapi
-from starlette.responses import RedirectResponse
-
-from app.seed import seed
-from app.student.dependencies import UnauthenticatedException, UnauthorizedException
-from app.student.routes import router as student_router
-from app.auth.routes import router as auth_router
-from app.templates.templates import templates
+from fastapi import FastAPI
 from starlette.requests import Request
-app = fastapi.FastAPI()
+
+from app.auth.dependencies import OptionalUserDep
+from app.auth.model import Session as UserSession, User
+from app.auth.routes import router as auth_router
+from app.database import Base, engine
+from app.etl.routes import router as etl_router
+from app.exception_routes import register_exception_handlers
+from app.templates.templates import templates
+from app.transaction.model import Transaction, TransactionTicket
+from app.transaction.routes import router as tx_router
+
+
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    Base.metadata.create_all(engine)
+    yield
+
+
+app = FastAPI(lifespan=lifespan)
+
+
 @app.get("/")
-def root(request: Request):
-    return templates.TemplateResponse(request=request, name="main.html")
-
-@app.exception_handler(UnauthenticatedException)
-def handle_exception(
-        request: Request,
-        exc: HTTPException
-):
-    return RedirectResponse(
-        url="/login",
-        status_code=302
-    )
-
-@app.exception_handler(UnauthorizedException)
-def handle_exception(
-        request: Request,
-        exc: HTTPException
-):
+def root(request: Request, user: OptionalUserDep):
     return templates.TemplateResponse(
-        name="unauthorized.html",
         request=request,
-    )
-
-@app.exception_handler(404)
-def handle_exception(
-        request: Request,
-        exc: HTTPException
-):
-    return templates.TemplateResponse(
-        name="not_found.html",
-        request=request,
+        name="main.html",
+        context={"user": user},
     )
 
 
-app.include_router(student_router)
+register_exception_handlers(app)
 app.include_router(auth_router)
-seed()
+app.include_router(tx_router)
+app.include_router(etl_router)

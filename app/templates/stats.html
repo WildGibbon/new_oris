@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<h2>Statistics</h2>
+
+<ul>
+    <li>Transactions count: <strong>{{ stats.total_count }}</strong></li>
+    <li>Total amount: <strong>{{ stats.total_amount }}</strong></li>
+    <li>Fraud count: <strong>{{ stats.fraud_count }} ({{ stats.fraud_percent }}%)</strong></li>
+    <li>Tickets count: <strong>{{ stats.tickets_count }}</strong></li>
+    <li>Frozen tickets: <strong>{{ stats.frozen_count }}</strong></li>
+    <li>Frozen amount: <strong>{{ stats.frozen_amount }}</strong></li>
+</ul>
+
+<h3>By type</h3>
+
+<table>
+    <thead>
+        <tr>
+            <th>type</th>
+            <th>count</th>
+            <th>amount</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for row in stats.by_type %}
+        <tr>
+            <td>{{ row.type }}</td>
+            <td>{{ row.count }}</td>
+            <td>{{ row.amount }}</td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+
+{% endblock %}

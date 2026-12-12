@@ -1,38 +1,51 @@
-from sqlalchemy import func
-
-from app.database import SessionLocal, engine, Base
-from app.auth.model import User
 from hashlib import sha256
 
-from app.student.model import Student
+from sqlalchemy import func, select
+
+from app.auth.model import Session as UserSession, User
+from app.database import Base, SessionLocal, engine
+from app.etl.repository import EtlRepository
+from app.etl.service import DATA_DIR, EtlService
+from app.transaction.model import Transaction, TransactionTicket
 
 
 def seed():
+    Base.metadata.create_all(engine)
+
     with SessionLocal() as db:
-        Base.metadata.create_all(engine)
-        users_count = db.scalar(func.count(User.id))
-
+        users_count = db.scalar(select(func.count(User.id)))
         if users_count == 0:
-            seed_users = [
-                User(name="DEBIL", password=sha256(b"123").hexdigest(), role="admin"),
-                User(name="mudila", password=sha256(b"123").hexdigest(), role="moderator"),
-                User(name="GAY", password=sha256(b"123").hexdigest(), role="user"),
-            ]
+            db.add_all(
+                [
+                    User(name="ainur", password=sha256(b"123").hexdigest(), role="admin"),
+                    User(name="moder", password=sha256(b"123").hexdigest(), role="moderator"),
+                    User(name="user", password=sha256(b"123").hexdigest(), role="user"),
+                ]
+            )
+            db.flush()
 
-            db.add_all(seed_users)
-            db.commit()
+        tx_count = db.scalar(select(func.count(Transaction.tx_id)))
+        if tx_count == 0 and (DATA_DIR / "dataset_saml.csv").exists():
+            etl = EtlService(EtlRepository(db))
+            etl.import_from_folder("dataset_saml.csv")
 
-        student_count = db.scalar(func.count(Student.id))
+        ticket_count = db.scalar(select(func.count(TransactionTicket.tx_id)))
+        if ticket_count == 0:
+            admin = db.scalar(select(User).where(User.name == "ainur"))
+            admin_id = admin.id if admin else None
+            sample_tx = db.scalar(select(Transaction).where(Transaction.tx_id == "TX_0"))
+            if sample_tx is not None:
+                db.add(
+                    TransactionTicket(
+                        tx_id=sample_tx.tx_id,
+                        edited_by=admin_id,
+                        flagged_fraud=True,
+                        frozen=True,
+                        comment="Suspicious deposit check",
+                    )
+                )
 
-        if student_count == 0:
-            seed_students = [
-                Student(name="KALIVAN", inf=60, math=99),
-                Student(name="DEBILYICH", inf=10, math=1),
-                Student(name="ZADROT", inf=100, math=100),
-            ]
-
-            db.add_all(seed_students)
-            db.commit()
+        db.commit()
 
 
 if __name__ == "__main__":

@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<h2>ETL CSV Import</h2>
+
+{% if error %}
+<blockquote>{{ error }}</blockquote>
+{% endif %}
+
+{% if inserted is not none %}
+<blockquote>
+    Inserted: {{ inserted }} |
+    Skipped existing: {{ skipped_existing }} |
+    Skipped invalid: {{ skipped_invalid }}
+</blockquote>
+{% endif %}
+
+<h3>Import from data/ directory</h3>
+{% if files %}
+<form method="post" action="/api/etl/folder">
+    <label>
+        CSV file
+        <select name="filename">
+            {% for name in files %}
+            <option value="{{ name }}">{{ name }}</option>
+            {% endfor %}
+        </select>
+    </label>
+    <button type="submit">Run ETL</button>
+</form>
+{% else %}
+<p>No .csv files in data/</p>
+{% endif %}
+
+<hr>
+
+<h3>Upload CSV file</h3>
+<form method="post" action="/api/etl/upload" enctype="multipart/form-data">
+    <input type="file" name="file" accept=".csv" required>
+    <button type="submit">Upload and import</button>
+</form>
+
+{% endblock %}

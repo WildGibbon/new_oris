@@ -1,21 +1,29 @@
-from pathlib import Path
+import os
 
 import sqlalchemy.orm
 from sqlalchemy import create_engine
 from sqlalchemy.orm import DeclarativeBase
 
-DB_PATH = Path(__file__).resolve().parent.parent / "app.db"
+DATABASE_URL = os.getenv(
+    "DATABASE_URL",
+    "postgresql+psycopg2://ainur:123@localhost:5432/new_oris",
+)
 
-engine = create_engine(f"sqlite:///{DB_PATH}")
+engine = create_engine(DATABASE_URL)
 SessionLocal = sqlalchemy.orm.sessionmaker(bind=engine)
+
 
 class Base(DeclarativeBase):
     pass
 
-def get_db(): 
+
+def get_db():
     db = SessionLocal()
-    
-    try: 
+    try:
         yield db
-    finally: 
+        db.commit()
+    except Exception:
+        db.rollback()
+        raise
+    finally:
         db.close()
